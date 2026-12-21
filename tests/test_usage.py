@@ -25,6 +25,7 @@ from py2mcp.usage import (
     DFLT_RETENTION_DAYS,
     REDACTED,
     JsonlSink,
+    RecentCalls,
     UsageLogger,
     default_outcome,
     default_usage_dir,
@@ -582,3 +583,175 @@ def test_cli_serving_form_is_unchanged(monkeypatch):
     )
     cli_main(["--ref", "os.path:basename", "--name", "x"])
     assert captured["refs"] == ["os.path:basename"] and captured["name"] == "x"
+
+
+# --- RecentCalls (i2mint/py2mcp#32) -------------------------------------------
+
+
+def test_recent_calls_keeps_names_and_outcomes_never_arguments():
+    recent = RecentCalls()
+    recent(
+        {"tool": "search", "session": "s", "args": {"q": "secret"}, "error": "boom",
+         "outcome": "error", "error_type": "ToolError", "latency_ms": 3.0}
+    )
+    (call,) = recent.recent(session="s")
+    assert call == {
+        "tool": "search", "outcome": "error", "error_type": "ToolError",
+        "latency_ms": 3.0, "by": "session",
+    }
+
+
+def test_recent_calls_ignores_non_tool_events():
+    recent = RecentCalls()
+    recent({"event": "initialize", "session": "s", "tool": "x"})
+    assert recent.recent(session="s") == []
+
+
+def test_recent_calls_is_bounded_per_key_and_in_keys():
+    recent = RecentCalls(per_key=2, max_keys=2)
+    for i in range(5):
+        recent({"tool": f"t{i}", "session": "s"})
+    assert [c["tool"] for c in recent.recent(session="s")] == ["t3", "t4"]
+    recent({"tool": "x", "session": "s2"})
+    recent({"tool": "y", "session": "s3"})
+    assert recent.recent(session="s") == []  # oldest-written key evicted
+    recent({"tool": "z", "session": "s2"})  # s2 written again: now the newest
+    recent({"tool": "w", "session": "s4"})
+    assert [c["tool"] for c in recent.recent(session="s2")] == ["x", "z"]
+    assert recent.recent(session="s3") == []
+
+
+def test_a_flood_of_context_ids_does_not_evict_other_kinds_of_keys():
+    recent = RecentCalls(max_keys=3)
+    recent({"tool": "mine", "session": "s", "caller": "ann"})
+    for i in range(50):
+        recent({"tool": "x", "context_id": f"c{i}", "caller": "mallory"})
+    assert [c["tool"] for c in recent.recent(session="s")] == ["mine"]
+
+
+def test_a_context_id_is_scoped_by_its_caller():
+    recent = RecentCalls()
+    recent({"tool": "private", "context_id": "c1", "caller": "alice"})
+    assert recent.recent(context_id="c1", caller="mallory") == []
+    assert [c["tool"] for c in recent.recent(context_id="c1", caller="alice")] == ["private"]
+
+
+def test_recent_calls_rejects_nonsense_sizes_and_reads_a_lone_exclude_string():
+    for bad in ({"per_key": 0}, {"max_keys": -1}):
+        with pytest.raises(ValueError):
+            RecentCalls(**bad)
+    recent = RecentCalls()
+    for tool in ("a", "report"):
+        recent({"tool": tool, "session": "s"})
+    assert [c["tool"] for c in recent.recent(session="s", exclude="report")] == ["a"]
+
+
+def test_recent_falls_through_when_every_call_under_a_key_is_excluded():
+    recent = RecentCalls()
+    recent({"tool": "report", "session": "s", "caller": "ann"})
+    recent({"tool": "other", "caller": "ann"})
+    got = recent.recent(session="s", caller="ann", exclude=["report"])
+    assert [(c["tool"], c["by"]) for c in got] == [("other", "caller")]
+
+
+def test_recent_calls_falls_back_from_context_to_session_to_caller_and_says_which():
+    recent = RecentCalls()
+    recent({"tool": "a", "context_id": "c1", "session": "s1", "caller": "ann"})
+    recent({"tool": "b", "session": "s2", "caller": "ann"})
+    by = lambda **k: [(c["tool"], c["by"]) for c in recent.recent(**k)]
+    assert by(context_id="c1", session="s2", caller="ann") == [("a", "context_id")]
+    assert by(context_id="nope", session="s2", caller="ann") == [("b", "session")]
+    assert by(session="nope", caller="ann") == [("a", "caller"), ("b", "caller")]
+    assert by() == []
+
+
+def test_recent_calls_limit_and_exclude():
+    recent = RecentCalls()
+    for t in ("a", "b", "report", "c"):
+        recent({"tool": t, "session": "s"})
+    tools = lambda **k: [c["tool"] for c in recent.recent(session="s", **k)]
+    assert tools(limit=2) == ["report", "c"]
+    assert tools(exclude=["report"]) == ["a", "b", "c"]
+    assert tools(limit=0) == []
+
+
+def test_usage_logger_records_a_context_id_argument_even_without_args():
+    async def go():
+        records = []
+
+        def echo(text: str, context_id: str = "") -> str:
+            return text
+
+        mcp = mk_mcp_server(
+            echo, middleware=[UsageLogger(records.append, include_args=False)]
+        )
+        async with Client(mcp) as client:
+            await client.call_tool("echo", {"text": "hi", "context_id": "ctx-1"})
+            await client.call_tool("echo", {"text": "hi"})
+        return records
+
+    first, second = [r for r in asyncio.run(go()) if r["event"] == "tool_call"]
+    assert first["context_id"] == "ctx-1" and "args" not in first
+    assert "context_id" not in second
+
+
+def test_a_usage_logger_feeds_recent_calls_end_to_end():
+    async def go():
+        recent = RecentCalls()
+
+        def echo(text: str, context_id: str = "") -> str:
+            return text
+
+        mcp = mk_mcp_server(echo, middleware=[UsageLogger(recent, include_args=False)])
+        async with Client(mcp) as client:
+            await client.call_tool("echo", {"text": "hi", "context_id": "ctx-1"})
+        return recent.recent(context_id="ctx-1")
+
+    (call,) = asyncio.run(go())
+    assert call["tool"] == "echo" and call["outcome"] == "ok" and "args" not in call
+
+
+def _run_with_context_id(value, **logger_kw):
+    async def go():
+        records = []
+
+        def echo(text: str, context_id: object = "") -> str:
+            return text
+
+        mcp = mk_mcp_server(echo, middleware=[UsageLogger(records.append, **logger_kw)])
+        async with Client(mcp) as client:
+            await client.call_tool("echo", {"text": "hi", "context_id": value})
+        return [r for r in records if r["event"] == "tool_call"]
+
+    return asyncio.run(go())
+
+
+@pytest.mark.parametrize("value", ["x" * 129, "a b", "a\nb", "name@example.org", 7, ""])
+def test_a_context_id_that_is_not_an_opaque_token_is_not_recorded(value):
+    (record,) = _run_with_context_id(value)
+    assert "context_id" not in record
+
+
+def test_a_redacted_context_id_argument_is_not_copied_to_the_record():
+    (record,) = _run_with_context_id("ctx-1", redact=["context_id"])
+    assert "context_id" not in record
+
+
+def test_the_context_id_copy_can_be_turned_off():
+    (record,) = _run_with_context_id("ctx-1", context_id_arg=None)
+    assert "context_id" not in record
+
+
+def test_a_huge_tool_name_is_capped_and_a_separator_in_a_caller_cannot_alias_a_scope():
+    recent = RecentCalls()
+    recent({"tool": "t" * 100_000, "session": "s"})
+    assert len(recent.recent(session="s")[0]["tool"]) == RecentCalls.MAX_TOOL_CHARS
+    recent({"tool": "private", "context_id": "c", "caller": "a\x1fb"})
+    assert recent.recent(context_id="b\x1fc", caller="a") == []
+    assert recent.recent(context_id="c", caller="a\x1fb")[0]["tool"] == "private"
+
+
+@pytest.mark.parametrize("bad", [1.5, True, None, "3"])
+def test_recent_calls_refuses_non_integer_sizes(bad):
+    with pytest.raises(ValueError):
+        RecentCalls(per_key=bad)

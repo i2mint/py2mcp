@@ -79,7 +79,7 @@ import re
 import threading
 import time
 import uuid
-from collections import Counter, defaultdict
+from collections import Counter, OrderedDict, defaultdict, deque
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import (
@@ -99,6 +99,7 @@ from fastmcp.server.middleware import Middleware
 __all__ = [
     "UsageLogger",
     "JsonlSink",
+    "RecentCalls",
     "mapping_sink",
     "token_caller",
     "default_outcome",
@@ -110,6 +111,8 @@ __all__ = [
     "DFLT_RETENTION_DAYS",
     "DFLT_MAX_ARGS_CHARS",
     "DFLT_MAX_ERROR_CHARS",
+    "DFLT_RECENT_LIMIT",
+    "CONTEXT_ID_ARG",
     "REDACTED",
 ]
 
@@ -125,6 +128,19 @@ DFLT_MAX_ARGS_CHARS = 4000
 
 #: Cap on the error text stored per record (when error text is recorded at all).
 DFLT_MAX_ERROR_CHARS = 500
+
+#: Calls :meth:`RecentCalls.recent` returns by default.
+DFLT_RECENT_LIMIT = 8
+
+#: The tool argument a record's ``context_id`` is read from. The sessionless MCP
+#: protocol has no transport session, and recommends server-minted ids passed back
+#: by the client as an argument of this kind.
+CONTEXT_ID_ARG = "context_id"
+
+#: What a ``context_id`` may look like: an opaque, server-minted token. Anything else
+#: (too long, odd characters, not a string) is not recorded, so a client cannot park
+#: arbitrary text, or megabytes of it, in the log or in :class:`RecentCalls`.
+_CONTEXT_ID_RE = re.compile(r"[A-Za-z0-9._:~-]{1,128}")
 
 #: What a redacted argument value is replaced with.
 REDACTED = "<redacted>"
@@ -461,6 +477,11 @@ class UsageLogger(Middleware):
             can be told from one that is *used*. Only clients that perform the
             ``initialize`` handshake are seen: a fastmcp>=4 client in its default
             ``"auto"`` mode negotiates via ``server/discover`` and sends none.
+        context_id_arg: The tool argument whose value is copied to the record as
+            ``context_id`` (``None`` to never). Only an opaque token of at most 128
+            characters from ``[A-Za-z0-9._:~-]`` is recorded, and never one named in
+            ``redact``. It is stored even with ``include_args=False``: it is an
+            identifier the server minted, not the user's content.
 
     Error text (an exception message, or an ``is_error`` result's text) is
     recorded only when ``include_args`` is true and ``redact`` is empty, because
@@ -489,7 +510,9 @@ class UsageLogger(Middleware):
         max_args_chars: Optional[int] = DFLT_MAX_ARGS_CHARS,
         max_error_chars: int = DFLT_MAX_ERROR_CHARS,
         handshakes: bool = True,
+        context_id_arg: Optional[str] = CONTEXT_ID_ARG,
     ):
+        self.context_id_arg = context_id_arg
         self.sink: Sink = sink if sink is not None else JsonlSink(server=name)
         self._async_sink = inspect.iscoroutinefunction(self.sink)
         self.name = name
@@ -606,8 +629,15 @@ class UsageLogger(Middleware):
         tool = str(getattr(message, "name", None) or "unknown")
         record = self._base_record("tool_call", context)
         record["tool"] = tool
+        args = dict(getattr(message, "arguments", None) or {})
+        context_id = args.get(self.context_id_arg) if self.context_id_arg else None
+        if (
+            isinstance(context_id, str)
+            and _CONTEXT_ID_RE.fullmatch(context_id)
+            and self.context_id_arg not in self.redact
+        ):
+            record["context_id"] = context_id
         if self.include_args:
-            args = dict(getattr(message, "arguments", None) or {})
             stored, truncated = _bounded_args(
                 _redact(args, self.redact), self.max_args_chars
             )
@@ -631,6 +661,117 @@ class UsageLogger(Middleware):
         self._note_result(record, tool, result)
         await self._emit(record)
         return result
+
+
+class RecentCalls:
+    """The last tool calls per context, session and caller, in memory only.
+
+    A sink for :class:`UsageLogger` records (any callable taking a dict). It keeps
+    ``ts, tool, outcome, latency_ms, result_count, error_type`` of each call under
+    the keys the record carries (``context_id``, ``session``, ``caller``); never
+    arguments, results or error text. Each key keeps its last ``per_key`` calls, and
+    each *kind* of key keeps at most ``max_keys`` keys (least recently *written*
+    out), so memory is bounded (tool names are capped too) and a client minting
+    context ids cannot push other kinds of keys out; it can still push other callers'
+    context ids out of the same table, which then fall back to the session or caller. ``UsageLogger(RecentCalls(), include_args=False)`` writes
+    nothing to disk; to keep a usage log too, give the logger a sink that calls both.
+
+    >>> recent = RecentCalls(per_key=2)
+    >>> for tool in ("a", "b", "c"):
+    ...     recent({"event": "tool_call", "session": "s1", "tool": tool,
+    ...             "args": {"secret": 1}, "outcome": "ok"})
+    >>> [c["tool"] for c in recent.recent(session="s1")]
+    ['b', 'c']
+    >>> "args" in recent.recent(session="s1")[0]
+    False
+
+    :meth:`recent` looks under the most specific key given first (context, then
+    session, then caller) and marks which one it used, since calls found by caller
+    may come from another conversation:
+
+    >>> recent({"tool": "d", "caller": "ann", "outcome": "empty"})
+    >>> [(c["tool"], c["by"]) for c in recent.recent(session="gone", caller="ann")]
+    [('d', 'caller')]
+
+    A context id is scoped by the caller of the call that carried it, so pass the
+    same ``caller`` to :meth:`recent`; ids are still opaque secrets (mint them
+    unguessable), and anonymous callers share one scope.
+
+    >>> recent({"tool": "e", "context_id": "c1", "caller": "ann"})
+    >>> recent.recent(context_id="c1", caller="bob")
+    []
+    >>> [c["tool"] for c in recent.recent(context_id="c1", caller="ann")]
+    ['e']
+    """
+
+    KEEP = ("ts", "tool", "outcome", "latency_ms", "result_count", "error_type")
+    KEYS = ("context_id", "session", "caller")
+    #: A client names the tool it calls, even one that does not exist: cap it.
+    MAX_TOOL_CHARS = 128
+
+    def __init__(self, *, per_key: int = 20, max_keys: int = 1_000):
+        for name, value in (("per_key", per_key), ("max_keys", max_keys)):
+            if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+                raise ValueError(f"{name} must be an integer of at least 1, got {value!r}")
+        self.per_key = per_key
+        self.max_keys = max_keys
+        self._calls: dict[str, OrderedDict[tuple, deque]] = {k: OrderedDict() for k in self.KEYS}
+        self._lock = threading.Lock()
+
+    @staticmethod
+    def _key(kind: str, value: Any, caller: Any) -> tuple:
+        # A context id is scoped by caller; session and caller ids stand alone.
+        # Tuples keep the parts apart, and a value keeps its type (1 is not "1").
+        return (caller or "", value) if kind == "context_id" else (value,)
+
+    def __call__(self, record: Mapping[str, Any]) -> None:
+        if record.get("event", "tool_call") != "tool_call" or not record.get("tool"):
+            return
+        slim = {k: record[k] for k in self.KEEP if record.get(k) is not None}
+        slim["tool"] = str(slim["tool"])[: self.MAX_TOOL_CHARS]
+        with self._lock:
+            for kind in self.KEYS:
+                value = record.get(kind)
+                if value:
+                    self._remember(kind, self._key(kind, value, record.get("caller")), slim)
+
+    def _remember(self, kind: str, key: tuple, call: dict) -> None:
+        store = self._calls[kind]
+        calls = store.pop(key, None) or deque(maxlen=self.per_key)
+        calls.append(call)
+        store[key] = calls  # most recently written last
+        while len(store) > self.max_keys:
+            store.popitem(last=False)
+
+    def recent(
+        self,
+        *,
+        context_id: Optional[str] = None,
+        session: Optional[str] = None,
+        caller: Optional[str] = None,
+        limit: int = DFLT_RECENT_LIMIT,
+        exclude: Iterable[str] = (),
+    ) -> list[dict]:
+        """The last ``limit`` calls of the first given key that has any, oldest first.
+
+        Each call carries ``"by"``: ``"context_id"``, ``"session"`` or ``"caller"``.
+        ``exclude`` (tool names; a lone string counts as one) drops calls to those
+        tools, the asking tool itself say, before a key is judged to have any.
+        """
+        exclude = {exclude} if isinstance(exclude, str) else set(exclude or ())
+        limit = max(limit, 0)
+        given = {"context_id": context_id, "session": session, "caller": caller}
+        with self._lock:
+            for kind in self.KEYS:
+                if not given[kind]:
+                    continue
+                key = self._key(kind, given[kind], caller)
+                calls = [
+                    c for c in self._calls[kind].get(key, ()) if c.get("tool") not in exclude
+                ]
+                if calls:
+                    return [{**c, "by": kind} for c in calls[-limit:]] if limit else []
+        return []
 
 
 # --- reading it back -------------------------------------------------------------
