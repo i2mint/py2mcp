@@ -30,8 +30,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -39,12 +39,12 @@
     <link rel="stylesheet" type="text/css" href="../_static/epythet.css?v=80bbab5e" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=b3d22ae5"></script>
+    <script src="../_static/documentation_options.js?v=842aa08f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.21" />
+  <meta name="docsearch:version" content="0.1.22" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -470,6 +470,12 @@ one. Reading the log back is <a class="reference internal" href="#py2mcp.usage.i
 <tr class="row-odd"><td><p><a class="reference internal" href="#py2mcp.usage.DFLT_MAX_ERROR_CHARS" title="py2mcp.usage.DFLT_MAX_ERROR_CHARS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_MAX_ERROR_CHARS</span></code></a></p></td>
 <td><p>Cap on the error text stored per record (when error text is recorded at all).</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#py2mcp.usage.DFLT_RECENT_LIMIT" title="py2mcp.usage.DFLT_RECENT_LIMIT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_RECENT_LIMIT</span></code></a></p></td>
+<td><p>Calls <a class="reference internal" href="#py2mcp.usage.RecentCalls.recent" title="py2mcp.usage.RecentCalls.recent"><code class="xref py py-meth docutils literal notranslate"><span class="pre">RecentCalls.recent()</span></code></a> returns by default.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#py2mcp.usage.CONTEXT_ID_ARG" title="py2mcp.usage.CONTEXT_ID_ARG"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CONTEXT_ID_ARG</span></code></a></p></td>
+<td><p>The tool argument a record's <code class="docutils literal notranslate"><span class="pre">context_id</span></code> is read from.</p></td>
+</tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#py2mcp.usage.REDACTED" title="py2mcp.usage.REDACTED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">REDACTED</span></code></a></p></td>
 <td><p>What a redacted argument value is replaced with.</p></td>
 </tr>
@@ -515,9 +521,20 @@ one. Reading the log back is <a class="reference internal" href="#py2mcp.usage.i
 <tr class="row-even"><td><p><a class="reference internal" href="#py2mcp.usage.JsonlSink" title="py2mcp.usage.JsonlSink"><code class="xref py py-obj docutils literal notranslate"><span class="pre">JsonlSink</span></code></a>([root, retention_days, server, strict])</p></td>
 <td><p>Append records to one JSON-lines file per UTC day; prune old days.</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#py2mcp.usage.RecentCalls" title="py2mcp.usage.RecentCalls"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RecentCalls</span></code></a>(*[, per_key, max_keys])</p></td>
+<td><p>The last tool calls per context, session and caller, in memory only.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
+<dl class="py data">
+<dt class="sig sig-object py" id="py2mcp.usage.CONTEXT_ID_ARG">
+<span class="sig-prename descclassname"><span class="pre">py2mcp.usage.</span></span><span class="sig-name descname"><span class="pre">CONTEXT_ID_ARG</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'context_id'</span></span><a class="headerlink" href="#py2mcp.usage.CONTEXT_ID_ARG" title="Link to this definition">#</a></dt>
+<dd><p>The tool argument a record’s <code class="docutils literal notranslate"><span class="pre">context_id</span></code> is read from. The sessionless MCP
+protocol has no transport session, and recommends server-minted ids passed back
+by the client as an argument of this kind.</p>
+</dd></dl>
+
 <dl class="py data">
 <dt class="sig sig-object py" id="py2mcp.usage.DFLT_MAX_ARGS_CHARS">
 <span class="sig-prename descclassname"><span class="pre">py2mcp.usage.</span></span><span class="sig-name descname"><span class="pre">DFLT_MAX_ARGS_CHARS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4000</span></span><a class="headerlink" href="#py2mcp.usage.DFLT_MAX_ARGS_CHARS" title="Link to this definition">#</a></dt>
@@ -529,6 +546,12 @@ argument must not become a megabyte-per-call log).</p>
 <dt class="sig sig-object py" id="py2mcp.usage.DFLT_MAX_ERROR_CHARS">
 <span class="sig-prename descclassname"><span class="pre">py2mcp.usage.</span></span><span class="sig-name descname"><span class="pre">DFLT_MAX_ERROR_CHARS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">500</span></span><a class="headerlink" href="#py2mcp.usage.DFLT_MAX_ERROR_CHARS" title="Link to this definition">#</a></dt>
 <dd><p>Cap on the error text stored per record (when error text is recorded at all).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="py2mcp.usage.DFLT_RECENT_LIMIT">
+<span class="sig-prename descclassname"><span class="pre">py2mcp.usage.</span></span><span class="sig-name descname"><span class="pre">DFLT_RECENT_LIMIT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8</span></span><a class="headerlink" href="#py2mcp.usage.DFLT_RECENT_LIMIT" title="Link to this definition">#</a></dt>
+<dd><p>Calls <a class="reference internal" href="#py2mcp.usage.RecentCalls.recent" title="py2mcp.usage.RecentCalls.recent"><code class="xref py py-meth docutils literal notranslate"><span class="pre">RecentCalls.recent()</span></code></a> returns by default.</p>
 </dd></dl>
 
 <dl class="py data">
@@ -583,8 +606,79 @@ a directory removed at runtime is recreated on the next write.</p>
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="py2mcp.usage.RecentCalls">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">py2mcp.usage.</span></span><span class="sig-name descname"><span class="pre">RecentCalls</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">per_key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_keys</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/py2mcp/usage.html#RecentCalls"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#py2mcp.usage.RecentCalls" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>The last tool calls per context, session and caller, in memory only.</p>
+<p>A sink for <a class="reference internal" href="#py2mcp.usage.UsageLogger" title="py2mcp.usage.UsageLogger"><code class="xref py py-class docutils literal notranslate"><span class="pre">UsageLogger</span></code></a> records (any callable taking a dict). It keeps
+<code class="docutils literal notranslate"><span class="pre">ts,</span> <span class="pre">tool,</span> <span class="pre">outcome,</span> <span class="pre">latency_ms,</span> <span class="pre">result_count,</span> <span class="pre">error_type</span></code> of each call under
+the keys the record carries (<code class="docutils literal notranslate"><span class="pre">context_id</span></code>, <code class="docutils literal notranslate"><span class="pre">session</span></code>, <code class="docutils literal notranslate"><span class="pre">caller</span></code>); never
+arguments, results or error text. Each key keeps its last <code class="docutils literal notranslate"><span class="pre">per_key</span></code> calls, and
+each <em>kind</em> of key keeps at most <code class="docutils literal notranslate"><span class="pre">max_keys</span></code> keys (least recently <em>written</em>
+out), so memory is bounded (tool names are capped too) and a client minting
+context ids cannot push other kinds of keys out; it can still push other callers’
+context ids out of the same table, which then fall back to the session or caller. <code class="docutils literal notranslate"><span class="pre">UsageLogger(RecentCalls(),</span> <span class="pre">include_args=False)</span></code> writes
+nothing to disk; to keep a usage log too, give the logger a sink that calls both.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">recent</span> <span class="o">=</span> <span class="n">RecentCalls</span><span class="p">(</span><span class="n">per_key</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">tool</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">recent</span><span class="p">({</span><span class="s2">"event"</span><span class="p">:</span> <span class="s2">"tool_call"</span><span class="p">,</span> <span class="s2">"session"</span><span class="p">:</span> <span class="s2">"s1"</span><span class="p">,</span> <span class="s2">"tool"</span><span class="p">:</span> <span class="n">tool</span><span class="p">,</span>
+<span class="gp">... </span>            <span class="s2">"args"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"secret"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="s2">"outcome"</span><span class="p">:</span> <span class="s2">"ok"</span><span class="p">})</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">c</span><span class="p">[</span><span class="s2">"tool"</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">recent</span><span class="o">.</span><span class="n">recent</span><span class="p">(</span><span class="n">session</span><span class="o">=</span><span class="s2">"s1"</span><span class="p">)]</span>
+<span class="go">['b', 'c']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="s2">"args"</span> <span class="ow">in</span> <span class="n">recent</span><span class="o">.</span><span class="n">recent</span><span class="p">(</span><span class="n">session</span><span class="o">=</span><span class="s2">"s1"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="go">False</span>
+</pre></div>
+</div>
+<p><a class="reference internal" href="#py2mcp.usage.RecentCalls.recent" title="py2mcp.usage.RecentCalls.recent"><code class="xref py py-meth docutils literal notranslate"><span class="pre">recent()</span></code></a> looks under the most specific key given first (context, then
+session, then caller) and marks which one it used, since calls found by caller
+may come from another conversation:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">recent</span><span class="p">({</span><span class="s2">"tool"</span><span class="p">:</span> <span class="s2">"d"</span><span class="p">,</span> <span class="s2">"caller"</span><span class="p">:</span> <span class="s2">"ann"</span><span class="p">,</span> <span class="s2">"outcome"</span><span class="p">:</span> <span class="s2">"empty"</span><span class="p">})</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[(</span><span class="n">c</span><span class="p">[</span><span class="s2">"tool"</span><span class="p">],</span> <span class="n">c</span><span class="p">[</span><span class="s2">"by"</span><span class="p">])</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">recent</span><span class="o">.</span><span class="n">recent</span><span class="p">(</span><span class="n">session</span><span class="o">=</span><span class="s2">"gone"</span><span class="p">,</span> <span class="n">caller</span><span class="o">=</span><span class="s2">"ann"</span><span class="p">)]</span>
+<span class="go">[('d', 'caller')]</span>
+</pre></div>
+</div>
+<p>A context id is scoped by the caller of the call that carried it, so pass the
+same <code class="docutils literal notranslate"><span class="pre">caller</span></code> to <a class="reference internal" href="#py2mcp.usage.RecentCalls.recent" title="py2mcp.usage.RecentCalls.recent"><code class="xref py py-meth docutils literal notranslate"><span class="pre">recent()</span></code></a>; ids are still opaque secrets (mint them
+unguessable), and anonymous callers share one scope.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">recent</span><span class="p">({</span><span class="s2">"tool"</span><span class="p">:</span> <span class="s2">"e"</span><span class="p">,</span> <span class="s2">"context_id"</span><span class="p">:</span> <span class="s2">"c1"</span><span class="p">,</span> <span class="s2">"caller"</span><span class="p">:</span> <span class="s2">"ann"</span><span class="p">})</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">recent</span><span class="o">.</span><span class="n">recent</span><span class="p">(</span><span class="n">context_id</span><span class="o">=</span><span class="s2">"c1"</span><span class="p">,</span> <span class="n">caller</span><span class="o">=</span><span class="s2">"bob"</span><span class="p">)</span>
+<span class="go">[]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">c</span><span class="p">[</span><span class="s2">"tool"</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">recent</span><span class="o">.</span><span class="n">recent</span><span class="p">(</span><span class="n">context_id</span><span class="o">=</span><span class="s2">"c1"</span><span class="p">,</span> <span class="n">caller</span><span class="o">=</span><span class="s2">"ann"</span><span class="p">)]</span>
+<span class="go">['e']</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="py2mcp.usage.RecentCalls.MAX_TOOL_CHARS">
+<span class="sig-name descname"><span class="pre">MAX_TOOL_CHARS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">128</span></span><a class="headerlink" href="#py2mcp.usage.RecentCalls.MAX_TOOL_CHARS" title="Link to this definition">#</a></dt>
+<dd><p>cap it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A client names the tool it calls, even one that does not exist</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="py2mcp.usage.RecentCalls.recent">
+<span class="sig-name descname"><span class="pre">recent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">context_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">session</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">caller</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exclude</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/py2mcp/usage.html#RecentCalls.recent"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#py2mcp.usage.RecentCalls.recent" title="Link to this definition">#</a></dt>
+<dd><p>The last <code class="docutils literal notranslate"><span class="pre">limit</span></code> calls of the first given key that has any, oldest first.</p>
+<p>Each call carries <code class="docutils literal notranslate"><span class="pre">&quot;by&quot;</span></code>: <code class="docutils literal notranslate"><span class="pre">&quot;context_id&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;session&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;caller&quot;</span></code>.
+<code class="docutils literal notranslate"><span class="pre">exclude</span></code> (tool names; a lone string counts as one) drops calls to those
+tools, the asking tool itself say, before a key is judged to have any.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="py2mcp.usage.UsageLogger">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">py2mcp.usage.</span></span><span class="sig-name descname"><span class="pre">UsageLogger</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sink</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'server'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">version</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">caller</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">token_caller&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outcome</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">default_outcome&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_args</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">redact</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_args_chars</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_error_chars</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">500</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">handshakes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/py2mcp/usage.html#UsageLogger"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#py2mcp.usage.UsageLogger" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">py2mcp.usage.</span></span><span class="sig-name descname"><span class="pre">UsageLogger</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sink</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'server'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">version</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">caller</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">token_caller&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outcome</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">default_outcome&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_args</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">redact</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_args_chars</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_error_chars</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">500</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">handshakes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context_id_arg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'context_id'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/py2mcp/usage.html#UsageLogger"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#py2mcp.usage.UsageLogger" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Middleware</span></code></p>
 <p>FastMCP middleware: one record per tool call (and per handshake) to <code class="docutils literal notranslate"><span class="pre">sink</span></code>.</p>
 <dl class="field-list simple">
@@ -618,6 +712,11 @@ arguments with <code class="docutils literal notranslate"><span class="pre">inpu
 can be told from one that is <em>used</em>. Only clients that perform the
 <code class="docutils literal notranslate"><span class="pre">initialize</span></code> handshake are seen: a fastmcp&gt;=4 client in its default
 <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> mode negotiates via <code class="docutils literal notranslate"><span class="pre">server/discover</span></code> and sends none.</p></li>
+<li><p><strong>context_id_arg</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – The tool argument whose value is copied to the record as
+<code class="docutils literal notranslate"><span class="pre">context_id</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> to never). Only an opaque token of at most 128
+characters from <code class="docutils literal notranslate"><span class="pre">[A-Za-z0-9._:~-]</span></code> is recorded, and never one named in
+<code class="docutils literal notranslate"><span class="pre">redact</span></code>. It is stored even with <code class="docutils literal notranslate"><span class="pre">include_args=False</span></code>: it is an
+identifier the server minted, not the user’s content.</p></li>
 </ul>
 </dd>
 </dl>
@@ -876,14 +975,21 @@ the record says <code class="docutils literal notranslate"><span class="pre">&qu
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#py2mcp.usage.CONTEXT_ID_ARG"><code class="docutils literal notranslate"><span class="pre">CONTEXT_ID_ARG</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#py2mcp.usage.DFLT_MAX_ARGS_CHARS"><code class="docutils literal notranslate"><span class="pre">DFLT_MAX_ARGS_CHARS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#py2mcp.usage.DFLT_MAX_ERROR_CHARS"><code class="docutils literal notranslate"><span class="pre">DFLT_MAX_ERROR_CHARS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#py2mcp.usage.DFLT_RECENT_LIMIT"><code class="docutils literal notranslate"><span class="pre">DFLT_RECENT_LIMIT</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#py2mcp.usage.DFLT_RETENTION_DAYS"><code class="docutils literal notranslate"><span class="pre">DFLT_RETENTION_DAYS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#py2mcp.usage.JsonlSink"><code class="docutils literal notranslate"><span class="pre">JsonlSink</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#py2mcp.usage.JsonlSink.prune"><code class="docutils literal notranslate"><span class="pre">JsonlSink.prune()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#py2mcp.usage.REDACTED"><code class="docutils literal notranslate"><span class="pre">REDACTED</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#py2mcp.usage.RecentCalls"><code class="docutils literal notranslate"><span class="pre">RecentCalls</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#py2mcp.usage.RecentCalls.MAX_TOOL_CHARS"><code class="docutils literal notranslate"><span class="pre">RecentCalls.MAX_TOOL_CHARS</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#py2mcp.usage.RecentCalls.recent"><code class="docutils literal notranslate"><span class="pre">RecentCalls.recent()</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#py2mcp.usage.UsageLogger"><code class="docutils literal notranslate"><span class="pre">UsageLogger</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#py2mcp.usage.UsageLogger.records_error_text"><code class="docutils literal notranslate"><span class="pre">UsageLogger.records_error_text</span></code></a></li>
 </ul>
@@ -921,8 +1027,8 @@ the record says <code class="docutils literal notranslate"><span class="pre">&qu
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -934,7 +1040,7 @@ the record says <code class="docutils literal notranslate"><span class="pre">&qu
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

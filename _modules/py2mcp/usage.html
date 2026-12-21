@@ -27,8 +27,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -36,12 +36,12 @@
     <link rel="stylesheet" type="text/css" href="../../_static/epythet.css?v=80bbab5e" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=b3d22ae5"></script>
+    <script src="../../_static/documentation_options.js?v=842aa08f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.21" />
+  <meta name="docsearch:version" content="0.1.22" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -793,7 +793,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span><span class="p">,</span> <span class="n">defaultdict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span><span class="p">,</span> <span class="n">OrderedDict</span><span class="p">,</span> <span class="n">defaultdict</span><span class="p">,</span> <span class="n">deque</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span><span class="p">,</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span><span class="p">,</span> <span class="n">timezone</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -813,6 +813,7 @@ window.runMermaid = runMermaid;</script>
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"UsageLogger"</span><span class="p">,</span>
     <span class="s2">"JsonlSink"</span><span class="p">,</span>
+    <span class="s2">"RecentCalls"</span><span class="p">,</span>
     <span class="s2">"mapping_sink"</span><span class="p">,</span>
     <span class="s2">"token_caller"</span><span class="p">,</span>
     <span class="s2">"default_outcome"</span><span class="p">,</span>
@@ -824,6 +825,8 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"DFLT_RETENTION_DAYS"</span><span class="p">,</span>
     <span class="s2">"DFLT_MAX_ARGS_CHARS"</span><span class="p">,</span>
     <span class="s2">"DFLT_MAX_ERROR_CHARS"</span><span class="p">,</span>
+    <span class="s2">"DFLT_RECENT_LIMIT"</span><span class="p">,</span>
+    <span class="s2">"CONTEXT_ID_ARG"</span><span class="p">,</span>
     <span class="s2">"REDACTED"</span><span class="p">,</span>
 <span class="p">]</span>
 
@@ -839,6 +842,19 @@ window.runMermaid = runMermaid;</script>
 
 <span class="c1">#: Cap on the error text stored per record (when error text is recorded at all).</span>
 <span class="n">DFLT_MAX_ERROR_CHARS</span> <span class="o">=</span> <span class="mi">500</span>
+
+<span class="c1">#: Calls :meth:`RecentCalls.recent` returns by default.</span>
+<span class="n">DFLT_RECENT_LIMIT</span> <span class="o">=</span> <span class="mi">8</span>
+
+<span class="c1">#: The tool argument a record's ``context_id`` is read from. The sessionless MCP</span>
+<span class="c1">#: protocol has no transport session, and recommends server-minted ids passed back</span>
+<span class="c1">#: by the client as an argument of this kind.</span>
+<span class="n">CONTEXT_ID_ARG</span> <span class="o">=</span> <span class="s2">"context_id"</span>
+
+<span class="c1">#: What a ``context_id`` may look like: an opaque, server-minted token. Anything else</span>
+<span class="c1">#: (too long, odd characters, not a string) is not recorded, so a client cannot park</span>
+<span class="c1">#: arbitrary text, or megabytes of it, in the log or in :class:`RecentCalls`.</span>
+<span class="n">_CONTEXT_ID_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[A-Za-z0-9._:~-]{1,128}"</span><span class="p">)</span>
 
 <span class="c1">#: What a redacted argument value is replaced with.</span>
 <span class="n">REDACTED</span> <span class="o">=</span> <span class="s2">"&lt;redacted&gt;"</span>
@@ -1195,6 +1211,11 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            can be told from one that is *used*. Only clients that perform the</span>
 <span class="sd">            ``initialize`` handshake are seen: a fastmcp&gt;=4 client in its default</span>
 <span class="sd">            ``"auto"`` mode negotiates via ``server/discover`` and sends none.</span>
+<span class="sd">        context_id_arg: The tool argument whose value is copied to the record as</span>
+<span class="sd">            ``context_id`` (``None`` to never). Only an opaque token of at most 128</span>
+<span class="sd">            characters from ``[A-Za-z0-9._:~-]`` is recorded, and never one named in</span>
+<span class="sd">            ``redact``. It is stored even with ``include_args=False``: it is an</span>
+<span class="sd">            identifier the server minted, not the user's content.</span>
 
 <span class="sd">    Error text (an exception message, or an ``is_error`` result's text) is</span>
 <span class="sd">    recorded only when ``include_args`` is true and ``redact`` is empty, because</span>
@@ -1223,7 +1244,9 @@ window.runMermaid = runMermaid;</script>
         <span class="n">max_args_chars</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">DFLT_MAX_ARGS_CHARS</span><span class="p">,</span>
         <span class="n">max_error_chars</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_MAX_ERROR_CHARS</span><span class="p">,</span>
         <span class="n">handshakes</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">context_id_arg</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">CONTEXT_ID_ARG</span><span class="p">,</span>
     <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">context_id_arg</span> <span class="o">=</span> <span class="n">context_id_arg</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">sink</span><span class="p">:</span> <span class="n">Sink</span> <span class="o">=</span> <span class="n">sink</span> <span class="k">if</span> <span class="n">sink</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">JsonlSink</span><span class="p">(</span><span class="n">server</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_async_sink</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">iscoroutinefunction</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sink</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
@@ -1340,8 +1363,15 @@ window.runMermaid = runMermaid;</script>
         <span class="n">tool</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"unknown"</span><span class="p">)</span>
         <span class="n">record</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_base_record</span><span class="p">(</span><span class="s2">"tool_call"</span><span class="p">,</span> <span class="n">context</span><span class="p">)</span>
         <span class="n">record</span><span class="p">[</span><span class="s2">"tool"</span><span class="p">]</span> <span class="o">=</span> <span class="n">tool</span>
+        <span class="n">args</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="s2">"arguments"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span>
+        <span class="n">context_id</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">context_id_arg</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">context_id_arg</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="nb">isinstance</span><span class="p">(</span><span class="n">context_id</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="n">_CONTEXT_ID_RE</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">context_id</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">context_id_arg</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">redact</span>
+        <span class="p">):</span>
+            <span class="n">record</span><span class="p">[</span><span class="s2">"context_id"</span><span class="p">]</span> <span class="o">=</span> <span class="n">context_id</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">include_args</span><span class="p">:</span>
-            <span class="n">args</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="s2">"arguments"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span>
             <span class="n">stored</span><span class="p">,</span> <span class="n">truncated</span> <span class="o">=</span> <span class="n">_bounded_args</span><span class="p">(</span>
                 <span class="n">_redact</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">redact</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_args_chars</span>
             <span class="p">)</span>
@@ -1365,6 +1395,123 @@ window.runMermaid = runMermaid;</script>
         <span class="bp">self</span><span class="o">.</span><span class="n">_note_result</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">tool</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
         <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_emit</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">result</span></div>
+
+
+
+<div class="viewcode-block" id="RecentCalls">
+<a class="viewcode-back" href="../../_autosummary/py2mcp.usage.html#py2mcp.RecentCalls">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">RecentCalls</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The last tool calls per context, session and caller, in memory only.</span>
+
+<span class="sd">    A sink for :class:`UsageLogger` records (any callable taking a dict). It keeps</span>
+<span class="sd">    ``ts, tool, outcome, latency_ms, result_count, error_type`` of each call under</span>
+<span class="sd">    the keys the record carries (``context_id``, ``session``, ``caller``); never</span>
+<span class="sd">    arguments, results or error text. Each key keeps its last ``per_key`` calls, and</span>
+<span class="sd">    each *kind* of key keeps at most ``max_keys`` keys (least recently *written*</span>
+<span class="sd">    out), so memory is bounded (tool names are capped too) and a client minting</span>
+<span class="sd">    context ids cannot push other kinds of keys out; it can still push other callers'</span>
+<span class="sd">    context ids out of the same table, which then fall back to the session or caller. ``UsageLogger(RecentCalls(), include_args=False)`` writes</span>
+<span class="sd">    nothing to disk; to keep a usage log too, give the logger a sink that calls both.</span>
+
+<span class="sd">    &gt;&gt;&gt; recent = RecentCalls(per_key=2)</span>
+<span class="sd">    &gt;&gt;&gt; for tool in ("a", "b", "c"):</span>
+<span class="sd">    ...     recent({"event": "tool_call", "session": "s1", "tool": tool,</span>
+<span class="sd">    ...             "args": {"secret": 1}, "outcome": "ok"})</span>
+<span class="sd">    &gt;&gt;&gt; [c["tool"] for c in recent.recent(session="s1")]</span>
+<span class="sd">    ['b', 'c']</span>
+<span class="sd">    &gt;&gt;&gt; "args" in recent.recent(session="s1")[0]</span>
+<span class="sd">    False</span>
+
+<span class="sd">    :meth:`recent` looks under the most specific key given first (context, then</span>
+<span class="sd">    session, then caller) and marks which one it used, since calls found by caller</span>
+<span class="sd">    may come from another conversation:</span>
+
+<span class="sd">    &gt;&gt;&gt; recent({"tool": "d", "caller": "ann", "outcome": "empty"})</span>
+<span class="sd">    &gt;&gt;&gt; [(c["tool"], c["by"]) for c in recent.recent(session="gone", caller="ann")]</span>
+<span class="sd">    [('d', 'caller')]</span>
+
+<span class="sd">    A context id is scoped by the caller of the call that carried it, so pass the</span>
+<span class="sd">    same ``caller`` to :meth:`recent`; ids are still opaque secrets (mint them</span>
+<span class="sd">    unguessable), and anonymous callers share one scope.</span>
+
+<span class="sd">    &gt;&gt;&gt; recent({"tool": "e", "context_id": "c1", "caller": "ann"})</span>
+<span class="sd">    &gt;&gt;&gt; recent.recent(context_id="c1", caller="bob")</span>
+<span class="sd">    []</span>
+<span class="sd">    &gt;&gt;&gt; [c["tool"] for c in recent.recent(context_id="c1", caller="ann")]</span>
+<span class="sd">    ['e']</span>
+<span class="sd">    """</span>
+
+    <span class="n">KEEP</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"ts"</span><span class="p">,</span> <span class="s2">"tool"</span><span class="p">,</span> <span class="s2">"outcome"</span><span class="p">,</span> <span class="s2">"latency_ms"</span><span class="p">,</span> <span class="s2">"result_count"</span><span class="p">,</span> <span class="s2">"error_type"</span><span class="p">)</span>
+    <span class="n">KEYS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"context_id"</span><span class="p">,</span> <span class="s2">"session"</span><span class="p">,</span> <span class="s2">"caller"</span><span class="p">)</span>
+    <span class="c1">#: A client names the tool it calls, even one that does not exist: cap it.</span>
+    <span class="n">MAX_TOOL_CHARS</span> <span class="o">=</span> <span class="mi">128</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">per_key</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">20</span><span class="p">,</span> <span class="n">max_keys</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1_000</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"per_key"</span><span class="p">,</span> <span class="n">per_key</span><span class="p">),</span> <span class="p">(</span><span class="s2">"max_keys"</span><span class="p">,</span> <span class="n">max_keys</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must be an integer of at least 1, got </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">per_key</span> <span class="o">=</span> <span class="n">per_key</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">max_keys</span> <span class="o">=</span> <span class="n">max_keys</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">OrderedDict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">,</span> <span class="n">deque</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">OrderedDict</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">KEYS</span><span class="p">}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_key</span><span class="p">(</span><span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">caller</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+        <span class="c1"># A context id is scoped by caller; session and caller ids stand alone.</span>
+        <span class="c1"># Tuples keep the parts apart, and a value keeps its type (1 is not "1").</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">caller</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span> <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"context_id"</span> <span class="k">else</span> <span class="p">(</span><span class="n">value</span><span class="p">,)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">record</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"event"</span><span class="p">,</span> <span class="s2">"tool_call"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"tool_call"</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"tool"</span><span class="p">):</span>
+            <span class="k">return</span>
+        <span class="n">slim</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">record</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">KEEP</span> <span class="k">if</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">}</span>
+        <span class="n">slim</span><span class="p">[</span><span class="s2">"tool"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">slim</span><span class="p">[</span><span class="s2">"tool"</span><span class="p">])[:</span> <span class="bp">self</span><span class="o">.</span><span class="n">MAX_TOOL_CHARS</span><span class="p">]</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">kind</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">KEYS</span><span class="p">:</span>
+                <span class="n">value</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">kind</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">value</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_remember</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_key</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"caller"</span><span class="p">)),</span> <span class="n">slim</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_remember</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span> <span class="n">call</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">store</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="p">[</span><span class="n">kind</span><span class="p">]</span>
+        <span class="n">calls</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="n">deque</span><span class="p">(</span><span class="n">maxlen</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">per_key</span><span class="p">)</span>
+        <span class="n">calls</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">call</span><span class="p">)</span>
+        <span class="n">store</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">calls</span>  <span class="c1"># most recently written last</span>
+        <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">store</span><span class="p">)</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_keys</span><span class="p">:</span>
+            <span class="n">store</span><span class="o">.</span><span class="n">popitem</span><span class="p">(</span><span class="n">last</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<div class="viewcode-block" id="RecentCalls.recent">
+<a class="viewcode-back" href="../../_autosummary/py2mcp.usage.html#py2mcp.RecentCalls.recent">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">recent</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">context_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">session</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">caller</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_RECENT_LIMIT</span><span class="p">,</span>
+        <span class="n">exclude</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The last ``limit`` calls of the first given key that has any, oldest first.</span>
+
+<span class="sd">        Each call carries ``"by"``: ``"context_id"``, ``"session"`` or ``"caller"``.</span>
+<span class="sd">        ``exclude`` (tool names; a lone string counts as one) drops calls to those</span>
+<span class="sd">        tools, the asking tool itself say, before a key is judged to have any.</span>
+<span class="sd">        """</span>
+        <span class="n">exclude</span> <span class="o">=</span> <span class="p">{</span><span class="n">exclude</span><span class="p">}</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exclude</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="nb">set</span><span class="p">(</span><span class="n">exclude</span> <span class="ow">or</span> <span class="p">())</span>
+        <span class="n">limit</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">limit</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">given</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"context_id"</span><span class="p">:</span> <span class="n">context_id</span><span class="p">,</span> <span class="s2">"session"</span><span class="p">:</span> <span class="n">session</span><span class="p">,</span> <span class="s2">"caller"</span><span class="p">:</span> <span class="n">caller</span><span class="p">}</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">kind</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">KEYS</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">given</span><span class="p">[</span><span class="n">kind</span><span class="p">]:</span>
+                    <span class="k">continue</span>
+                <span class="n">key</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_key</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="n">given</span><span class="p">[</span><span class="n">kind</span><span class="p">],</span> <span class="n">caller</span><span class="p">)</span>
+                <span class="n">calls</span> <span class="o">=</span> <span class="p">[</span>
+                    <span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="p">[</span><span class="n">kind</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="p">())</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"tool"</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">exclude</span>
+                <span class="p">]</span>
+                <span class="k">if</span> <span class="n">calls</span><span class="p">:</span>
+                    <span class="k">return</span> <span class="p">[{</span><span class="o">**</span><span class="n">c</span><span class="p">,</span> <span class="s2">"by"</span><span class="p">:</span> <span class="n">kind</span><span class="p">}</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">calls</span><span class="p">[</span><span class="o">-</span><span class="n">limit</span><span class="p">:]]</span> <span class="k">if</span> <span class="n">limit</span> <span class="k">else</span> <span class="p">[]</span>
+        <span class="k">return</span> <span class="p">[]</span></div>
+</div>
 
 
 
@@ -1626,8 +1773,8 @@ window.runMermaid = runMermaid;</script>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1639,7 +1786,7 @@ window.runMermaid = runMermaid;</script>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

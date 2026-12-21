@@ -101,7 +101,7 @@ unchanged.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### py2mcp.serve.resolve_server_config(, config=None, refs=(), name=None)
+### py2mcp.serve.resolve_server_config(`*`, config=None, refs=(), name=None)
 
 Merge a config file and explicit `refs`/`name` into `(refs, name)`.
 
@@ -144,7 +144,7 @@ With a config file, its refs come first and its name is the fallback:
 (['os.path:basename'], 'Override')
 ```
 
-### py2mcp.serve.run_quietly(server, , check_for_updates=False, \*\*run_kwargs)
+### py2mcp.serve.run_quietly(server, `*`, check_for_updates=False, \*\*run_kwargs)
 
 Run a FastMCP `server` without fastmcp’s banner and PyPI update check.
 
@@ -155,7 +155,7 @@ behaviour (banner and check).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### py2mcp.serve.serve_stdio(refs, , name='py2mcp Server', input_trans=None, middleware=None, instructions=None, prompts=None, resources=None, check_for_updates=False)
+### py2mcp.serve.serve_stdio(refs, `*`, name='py2mcp Server', input_trans=None, middleware=None, instructions=None, prompts=None, resources=None, check_for_updates=False)
 
 Build an MCP server from `'module:function'` refs and run it over stdio.
 

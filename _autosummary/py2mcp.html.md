@@ -52,7 +52,7 @@ Main entry points:
 |----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------|
 | [`JsonlSink`](#py2mcp.JsonlSink)([root, retention_days, server, strict]) | Append records to one JSON-lines file per UTC day; prune old days.            |
 
-### *class* py2mcp.JsonlSink(root=None, , retention_days=90, server='server', strict=False)
+### *class* py2mcp.JsonlSink(root=None, `*`, retention_days=90, server='server', strict=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -79,14 +79,14 @@ a directory removed at runtime is recreated on the next write.
 ['2026-10-02.jsonl']
 ```
 
-#### prune(, today=None)
+#### prune(`*`, today=None)
 
 Delete day files older than `retention_days`; return what was removed.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
 
-### *class* py2mcp.UsageLogger(sink=None, \*, name='server', version=None, caller=<function token_caller>, outcome=<function default_outcome>, include_args=True, redact=(), max_args_chars=4000, max_error_chars=500, handshakes=True)
+### *class* py2mcp.UsageLogger(sink=None, \*, name='server', version=None, caller=<function token_caller>, outcome=<function default_outcome>, include_args=True, redact=(), max_args_chars=4000, max_error_chars=500, handshakes=True, context_id_arg='context_id')
 
 Bases: `Middleware`
 
@@ -121,6 +121,11 @@ FastMCP middleware: one record per tool call (and per handshake) to `sink`.
     can be told from one that is *used*. Only clients that perform the
     `initialize` handshake are seen: a fastmcp>=4 client in its default
     `"auto"` mode negotiates via `server/discover` and sends none.
+  * **context_id_arg** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – The tool argument whose value is copied to the record as
+    `context_id` (`None` to never). Only an opaque token of at most 128
+    characters from `[A-Za-z0-9._:~-]` is recorded, and never one named in
+    `redact`. It is stored even with `include_args=False`: it is an
+    identifier the server minted, not the user’s content.
 
 Error text (an exception message, or an `is_error` result’s text) is
 recorded only when `include_args` is true and `redact` is empty, because
@@ -147,7 +152,7 @@ BaseException\`\`s (shutdown) pass through unrecorded.
 
 Whether error messages are stored (only when every argument is).
 
-### py2mcp.claude_install_link(name, mcp_url, , admin=False)
+### py2mcp.claude_install_link(name, mcp_url, `*`, admin=False)
 
 Prefilled “Add custom connector” link for claude.ai.
 
@@ -283,7 +288,7 @@ one (S3, a database) belongs behind an `async` sink or a batching one.
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)], [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### py2mcp.markdown_install_badge(name, mcp_url, , admin=False)
+### py2mcp.markdown_install_badge(name, mcp_url, `*`, admin=False)
 
 Markdown link that installs an MCP server as a claude.ai connector.
 
@@ -382,7 +387,7 @@ ValueError: jwt auth needs 'audience' (this server's resource id). ...
 #### SEE ALSO
 [`mk_http_app()`](#py2mcp.mk_http_app): where the provider is attached to a server.
 
-### py2mcp.mk_http_app(refs, , name='py2mcp Server', auth=None, input_trans=None, transport='streamable-http', path=None, stateless_http=None, middleware=None, instructions=None, prompts=None, resources=None, icons=None, annotations=None)
+### py2mcp.mk_http_app(refs, `*`, name='py2mcp Server', auth=None, input_trans=None, transport='streamable-http', path=None, stateless_http=None, middleware=None, instructions=None, prompts=None, resources=None, icons=None, annotations=None)
 
 Build a Streamable-HTTP **ASGI app** from `refs` (+ optional OAuth).
 
@@ -507,7 +512,7 @@ No mapping means no conversion:
 #### SEE ALSO
 [`py2mcp.mk_mcp_server()`](#py2mcp.mk_mcp_server): where the returned callable is applied.
 
-### py2mcp.mk_mcp_from_refs(refs, , name='py2mcp Server', input_trans=None, auth=None, middleware=None, instructions=None, prompts=None, resources=None, icons=None, annotations=None)
+### py2mcp.mk_mcp_from_refs(refs, `*`, name='py2mcp Server', input_trans=None, auth=None, middleware=None, instructions=None, prompts=None, resources=None, icons=None, annotations=None)
 
 Create an MCP server from `'module:function'` reference strings.
 
@@ -561,7 +566,7 @@ The tools are the resolved functions:
 [`py2mcp.serve.serve_stdio()`](py2mcp.serve.html.md#py2mcp.serve.serve_stdio): build from refs and run over stdio.
 [`py2mcp.http.mk_http_app()`](py2mcp.http.html.md#py2mcp.http.mk_http_app): build from refs as an ASGI app.
 
-### py2mcp.mk_mcp_from_store(store, , name='item', plural='', server_name=None, middleware=None, instructions=None, prompts=None, resources=None, icons=None, annotations=None)
+### py2mcp.mk_mcp_from_store(store, `*`, name='item', plural='', server_name=None, middleware=None, instructions=None, prompts=None, resources=None, icons=None, annotations=None)
 
 Create an MCP server from a MutableMapping with CRUD operations.
 
@@ -619,7 +624,7 @@ An irregular plural and an explicit server name:
 [`py2mcp.util.store_to_funcs()`](py2mcp.util.html.md#py2mcp.util.store_to_funcs): the CRUD functions without a server.
 [`mk_mcp_server()`](#py2mcp.mk_mcp_server): expose your own functions instead.
 
-### py2mcp.mk_mcp_server(funcs, , name='py2mcp Server', input_trans=None, auth=None, middleware=None, instructions=None, prompts=None, resources=None, icons=None, annotations=None)
+### py2mcp.mk_mcp_server(funcs, `*`, name='py2mcp Server', input_trans=None, auth=None, middleware=None, instructions=None, prompts=None, resources=None, icons=None, annotations=None)
 
 Create an MCP server from Python functions.
 
@@ -738,7 +743,7 @@ Annotations, by tool name (or a callable `func -> annotations`):
 [`mk_mcp_from_store()`](#py2mcp.mk_mcp_from_store): CRUD tools generated from a mapping.
 [`py2mcp.mk_input_trans()`](#py2mcp.mk_input_trans): build an `input_trans` from per-argument converters.
 
-### py2mcp.resolve_server_config(, config=None, refs=(), name=None)
+### py2mcp.resolve_server_config(`*`, config=None, refs=(), name=None)
 
 Merge a config file and explicit `refs`/`name` into `(refs, name)`.
 
@@ -781,7 +786,7 @@ With a config file, its refs come first and its name is the fallback:
 (['os.path:basename'], 'Override')
 ```
 
-### py2mcp.serve_http(refs, , name='py2mcp Server', host='127.0.0.1', port=8000, auth=None, input_trans=None, transport='streamable-http', stateless_http=None, middleware=None, instructions=None, prompts=None, resources=None, icons=None, annotations=None, check_for_updates=False)
+### py2mcp.serve_http(refs, `*`, name='py2mcp Server', host='127.0.0.1', port=8000, auth=None, input_trans=None, transport='streamable-http', stateless_http=None, middleware=None, instructions=None, prompts=None, resources=None, icons=None, annotations=None, check_for_updates=False)
 
 Build and **run** a Streamable-HTTP MCP server (blocking) via FastMCP/uvicorn.
 
@@ -797,7 +802,7 @@ DNS-rebinding-safe default). `auth` is resolved by [`mk_auth_provider()`](#py2mc
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### py2mcp.serve_stdio(refs, , name='py2mcp Server', input_trans=None, middleware=None, instructions=None, prompts=None, resources=None, check_for_updates=False)
+### py2mcp.serve_stdio(refs, `*`, name='py2mcp Server', input_trans=None, middleware=None, instructions=None, prompts=None, resources=None, check_for_updates=False)
 
 Build an MCP server from `'module:function'` refs and run it over stdio.
 

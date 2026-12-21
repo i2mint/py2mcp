@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-23T04:40:40Z",
+  "built_at": "2026-12-21T17:38:27Z",
   "package": {
     "name": "py2mcp",
-    "version": "0.1.21",
+    "version": "0.1.22",
     "display_name": "py2mcp",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "8c25838925632bfe1e52aa1eb47635d9bf96303b",
-    "short_commit": "8c25838",
+    "commit": "41a26c32ccada019bb709678e1165a4f295015e1",
+    "short_commit": "41a26c3",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/py2mcp",
-    "commit_url": "https://github.com/i2mint/py2mcp/commit/8c25838925632bfe1e52aa1eb47635d9bf96303b",
+    "commit_url": "https://github.com/i2mint/py2mcp/commit/41a26c32ccada019bb709678e1165a4f295015e1",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/py2mcp",
-    "sha": "8c25838925632bfe1e52aa1eb47635d9bf96303b",
+    "sha": "41a26c32ccada019bb709678e1165a4f295015e1",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "45113110275",
-    "run_url": "https://github.com/i2mint/py2mcp/actions/runs/45113110275",
+    "run_id": "50859716446",
+    "run_url": "https://github.com/i2mint/py2mcp/actions/runs/50859716446",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.23",
+    "epythet": "0.2.26",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -56,20 +56,20 @@
   },
   "site": {
     "modules_documented": 8,
-    "objects_documented": 55
+    "objects_documented": 60
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.22",
+    "latest": "0.1.23",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/py2mcp && cd py2mcp\ngit checkout 8c25838925632bfe1e52aa1eb47635d9bf96303b\npip install \"epythet==0.2.23\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/py2mcp && cd py2mcp\ngit checkout 41a26c32ccada019bb709678e1165a4f295015e1\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.1.21) is behind the latest release on PyPI (0.1.22): `pip install py2mcp` gives newer code than these docs describe."
+      "The documented version (0.1.22) is behind the latest release on PyPI (0.1.23): `pip install py2mcp` gives newer code than these docs describe."
     ]
   }
 }

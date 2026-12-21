@@ -11,6 +11,8 @@ py2mcp.usage
       DFLT_RETENTION_DAYS
       DFLT_MAX_ARGS_CHARS
       DFLT_MAX_ERROR_CHARS
+      DFLT_RECENT_LIMIT
+      CONTEXT_ID_ARG
       REDACTED
    
    .. rubric:: Functions
@@ -32,4 +34,5 @@ py2mcp.usage
    
       UsageLogger
       JsonlSink
+      RecentCalls
    

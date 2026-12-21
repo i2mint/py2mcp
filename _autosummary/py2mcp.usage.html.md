@@ -78,6 +78,8 @@ one. Reading the log back is [`iter_records()`](#py2mcp.usage.iter_records) → 
 |------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
 | [`DFLT_MAX_ARGS_CHARS`](#py2mcp.usage.DFLT_MAX_ARGS_CHARS)   | Cap on the serialized `args` stored per record (a pasted document as an argument must not become a megabyte-per-call log). |
 | [`DFLT_MAX_ERROR_CHARS`](#py2mcp.usage.DFLT_MAX_ERROR_CHARS)  | Cap on the error text stored per record (when error text is recorded at all).                                              |
+| [`DFLT_RECENT_LIMIT`](#py2mcp.usage.DFLT_RECENT_LIMIT)     | Calls [`RecentCalls.recent()`](#py2mcp.usage.RecentCalls.recent) returns by default.                            |
+| [`CONTEXT_ID_ARG`](#py2mcp.usage.CONTEXT_ID_ARG)        | The tool argument a record's `context_id` is read from.                                                                    |
 | [`REDACTED`](#py2mcp.usage.REDACTED)              | What a redacted argument value is replaced with.                                                                           |
 
 ### Functions
@@ -97,6 +99,13 @@ one. Reading the log back is [`iter_records()`](#py2mcp.usage.iter_records) → 
 | [`UsageLogger`](#py2mcp.usage.UsageLogger)([sink, name, version, caller, ...])   | FastMCP middleware: one record per tool call (and per handshake) to `sink`.   |
 |----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------|
 | [`JsonlSink`](#py2mcp.usage.JsonlSink)([root, retention_days, server, strict]) | Append records to one JSON-lines file per UTC day; prune old days.            |
+| [`RecentCalls`](#py2mcp.usage.RecentCalls)(\*[, per_key, max_keys])              | The last tool calls per context, session and caller, in memory only.          |
+
+### py2mcp.usage.CONTEXT_ID_ARG *= 'context_id'*
+
+The tool argument a record’s `context_id` is read from. The sessionless MCP
+protocol has no transport session, and recommends server-minted ids passed back
+by the client as an argument of this kind.
 
 ### py2mcp.usage.DFLT_MAX_ARGS_CHARS *= 4000*
 
@@ -107,12 +116,16 @@ argument must not become a megabyte-per-call log).
 
 Cap on the error text stored per record (when error text is recorded at all).
 
+### py2mcp.usage.DFLT_RECENT_LIMIT *= 8*
+
+Calls [`RecentCalls.recent()`](#py2mcp.usage.RecentCalls.recent) returns by default.
+
 ### py2mcp.usage.DFLT_RETENTION_DAYS *= 90*
 
 Days of JSON-lines files [`JsonlSink`](#py2mcp.usage.JsonlSink) keeps before pruning. The arguments
 are users’ questions, so an unbounded log is a liability, not an asset.
 
-### *class* py2mcp.usage.JsonlSink(root=None, , retention_days=90, server='server', strict=False)
+### *class* py2mcp.usage.JsonlSink(root=None, `*`, retention_days=90, server='server', strict=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -139,7 +152,7 @@ a directory removed at runtime is recreated on the next write.
 ['2026-10-02.jsonl']
 ```
 
-#### prune(, today=None)
+#### prune(`*`, today=None)
 
 Delete day files older than `retention_days`; return what was removed.
 
@@ -150,7 +163,74 @@ Delete day files older than `retention_days`; return what was removed.
 
 What a redacted argument value is replaced with.
 
-### *class* py2mcp.usage.UsageLogger(sink=None, \*, name='server', version=None, caller=<function token_caller>, outcome=<function default_outcome>, include_args=True, redact=(), max_args_chars=4000, max_error_chars=500, handshakes=True)
+### *class* py2mcp.usage.RecentCalls(`*`, per_key=20, max_keys=1000)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+The last tool calls per context, session and caller, in memory only.
+
+A sink for [`UsageLogger`](#py2mcp.usage.UsageLogger) records (any callable taking a dict). It keeps
+`ts, tool, outcome, latency_ms, result_count, error_type` of each call under
+the keys the record carries (`context_id`, `session`, `caller`); never
+arguments, results or error text. Each key keeps its last `per_key` calls, and
+each *kind* of key keeps at most `max_keys` keys (least recently *written*
+out), so memory is bounded (tool names are capped too) and a client minting
+context ids cannot push other kinds of keys out; it can still push other callers’
+context ids out of the same table, which then fall back to the session or caller. `UsageLogger(RecentCalls(), include_args=False)` writes
+nothing to disk; to keep a usage log too, give the logger a sink that calls both.
+
+```pycon
+>>> recent = RecentCalls(per_key=2)
+>>> for tool in ("a", "b", "c"):
+...     recent({"event": "tool_call", "session": "s1", "tool": tool,
+...             "args": {"secret": 1}, "outcome": "ok"})
+>>> [c["tool"] for c in recent.recent(session="s1")]
+['b', 'c']
+>>> "args" in recent.recent(session="s1")[0]
+False
+```
+
+[`recent()`](#py2mcp.usage.RecentCalls.recent) looks under the most specific key given first (context, then
+session, then caller) and marks which one it used, since calls found by caller
+may come from another conversation:
+
+```pycon
+>>> recent({"tool": "d", "caller": "ann", "outcome": "empty"})
+>>> [(c["tool"], c["by"]) for c in recent.recent(session="gone", caller="ann")]
+[('d', 'caller')]
+```
+
+A context id is scoped by the caller of the call that carried it, so pass the
+same `caller` to [`recent()`](#py2mcp.usage.RecentCalls.recent); ids are still opaque secrets (mint them
+unguessable), and anonymous callers share one scope.
+
+```pycon
+>>> recent({"tool": "e", "context_id": "c1", "caller": "ann"})
+>>> recent.recent(context_id="c1", caller="bob")
+[]
+>>> [c["tool"] for c in recent.recent(context_id="c1", caller="ann")]
+['e']
+```
+
+#### MAX_TOOL_CHARS *= 128*
+
+cap it.
+
+* **Type:**
+  A client names the tool it calls, even one that does not exist
+
+#### recent(`*`, context_id=None, session=None, caller=None, limit=8, exclude=())
+
+The last `limit` calls of the first given key that has any, oldest first.
+
+Each call carries `"by"`: `"context_id"`, `"session"` or `"caller"`.
+`exclude` (tool names; a lone string counts as one) drops calls to those
+tools, the asking tool itself say, before a key is judged to have any.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
+### *class* py2mcp.usage.UsageLogger(sink=None, \*, name='server', version=None, caller=<function token_caller>, outcome=<function default_outcome>, include_args=True, redact=(), max_args_chars=4000, max_error_chars=500, handshakes=True, context_id_arg='context_id')
 
 Bases: `Middleware`
 
@@ -185,6 +265,11 @@ FastMCP middleware: one record per tool call (and per handshake) to `sink`.
     can be told from one that is *used*. Only clients that perform the
     `initialize` handshake are seen: a fastmcp>=4 client in its default
     `"auto"` mode negotiates via `server/discover` and sends none.
+  * **context_id_arg** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – The tool argument whose value is copied to the record as
+    `context_id` (`None` to never). Only an opaque token of at most 128
+    characters from `[A-Za-z0-9._:~-]` is recorded, and never one named in
+    `redact`. It is stored even with `include_args=False`: it is an
+    identifier the server minted, not the user’s content.
 
 Error text (an exception message, or an `is_error` result’s text) is
 recorded only when `include_args` is true and `redact` is empty, because
@@ -278,7 +363,7 @@ days
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### py2mcp.usage.iter_records(root, , since=None, until=None)
+### py2mcp.usage.iter_records(root, `*`, since=None, until=None)
 
 Yield the records under `root` (a [`JsonlSink`](#py2mcp.usage.JsonlSink) dir, or one `.jsonl`).
 

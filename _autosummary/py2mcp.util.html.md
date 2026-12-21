@@ -26,7 +26,7 @@ Main entry points:
 | [`markdown_install_badge`](#py2mcp.util.markdown_install_badge)(name, mcp_url, \*[, admin]) | Markdown link that installs an MCP server as a claude.ai connector.           |
 | [`store_to_funcs`](#py2mcp.util.store_to_funcs)(store, \*[, name, plural])          | Convert a MutableMapping into CRUD functions.                                 |
 
-### py2mcp.util.claude_install_link(name, mcp_url, , admin=False)
+### py2mcp.util.claude_install_link(name, mcp_url, `*`, admin=False)
 
 Prefilled “Add custom connector” link for claude.ai.
 
@@ -104,7 +104,7 @@ ValueError: Invalid object reference 'no-separator'; expected 'module:attr' or '
 #### SEE ALSO
 [`py2mcp.mk_mcp_from_refs()`](py2mcp.html.md#py2mcp.mk_mcp_from_refs): build a server from such references.
 
-### py2mcp.util.markdown_install_badge(name, mcp_url, , admin=False)
+### py2mcp.util.markdown_install_badge(name, mcp_url, `*`, admin=False)
 
 Markdown link that installs an MCP server as a claude.ai connector.
 
@@ -129,7 +129,7 @@ URL itself is percent-encoded already):
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### py2mcp.util.store_to_funcs(store, , name='item', plural='')
+### py2mcp.util.store_to_funcs(store, `*`, name='item', plural='')
 
 Convert a MutableMapping into CRUD functions.
 
