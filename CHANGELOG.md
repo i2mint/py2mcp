@@ -6,6 +6,10 @@ The format is inspired by [Keep a Changelog](https://keepachangelog.com/);
 each section corresponds to a git version tag (which is also the release
 published to PyPI). Entries are commit subjects and PR titles, verbatim.
 
+## [0.1.23] - 2026-12-21
+
+- usage: RecentCalls, an in-memory ring buffer of recent tool calls, and a context_id record field ([#32](https://github.com/i2mint/py2mcp/issues/32)) ([#33](https://github.com/i2mint/py2mcp/pull/33))
+
 ## [0.1.6] - 2026-06-17
 
 ### Fixed

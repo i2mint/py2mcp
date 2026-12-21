@@ -712,10 +712,14 @@ class RecentCalls:
     def __init__(self, *, per_key: int = 20, max_keys: int = 1_000):
         for name, value in (("per_key", per_key), ("max_keys", max_keys)):
             if not isinstance(value, int) or isinstance(value, bool) or value < 1:
-                raise ValueError(f"{name} must be an integer of at least 1, got {value!r}")
+                raise ValueError(
+                    f"{name} must be an integer of at least 1, got {value!r}"
+                )
         self.per_key = per_key
         self.max_keys = max_keys
-        self._calls: dict[str, OrderedDict[tuple, deque]] = {k: OrderedDict() for k in self.KEYS}
+        self._calls: dict[str, OrderedDict[tuple, deque]] = {
+            k: OrderedDict() for k in self.KEYS
+        }
         self._lock = threading.Lock()
 
     @staticmethod
@@ -733,7 +737,9 @@ class RecentCalls:
             for kind in self.KEYS:
                 value = record.get(kind)
                 if value:
-                    self._remember(kind, self._key(kind, value, record.get("caller")), slim)
+                    self._remember(
+                        kind, self._key(kind, value, record.get("caller")), slim
+                    )
 
     def _remember(self, kind: str, key: tuple, call: dict) -> None:
         store = self._calls[kind]
@@ -767,7 +773,9 @@ class RecentCalls:
                     continue
                 key = self._key(kind, given[kind], caller)
                 calls = [
-                    c for c in self._calls[kind].get(key, ()) if c.get("tool") not in exclude
+                    c
+                    for c in self._calls[kind].get(key, ())
+                    if c.get("tool") not in exclude
                 ]
                 if calls:
                     return [{**c, "by": kind} for c in calls[-limit:]] if limit else []
