@@ -1,4 +1,4 @@
-> built 2026-12-24 03:29 UTC from 31c5d46 (main) · py2mcp 0.1.23. Details: build_info.json
+> built 2026-12-24 03:32 UTC from 83b3ea5 (main) · py2mcp 0.1.24. Details: build_info.json
 
 # index.html.md
 
@@ -2551,18 +2551,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-24 03:29 UTC** from commit 31c5d46 on branch main, for **py2mcp 0.1.23** (from pyproject.toml).
+This documentation was built on **2026-12-24 03:32 UTC** from commit 83b3ea5 on branch main, for **py2mcp 0.1.24** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.23) is behind the latest release on PyPI (0.1.24): `pip install py2mcp` gives newer code than these docs describe.
+- The documented version (0.1.24) is behind the latest release on PyPI (0.1.25): `pip install py2mcp` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 31c5d469365f137a560e1ce5621ff5b72c2c07ad |
+| Commit              | 83b3ea5d94091c69a3ede6dbe494534007364fec |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -2573,9 +2573,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/py2mcp                                                                 |
-| Run          | 51500537057                                                                   |
+| Run          | 51500979832                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 31c5d469365f137a560e1ce5621ff5b72c2c07ad (in the history of the built commit) |
+| Event commit | 83b3ea5d94091c69a3ede6dbe494534007364fec (in the history of the built commit) |
 
 ## Tools
 
@@ -2600,13 +2600,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.24, newer than the documented version (0.1.23).
+Latest release: 0.1.25, newer than the documented version (0.1.24).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/py2mcp && cd py2mcp
-git checkout 31c5d469365f137a560e1ce5621ff5b72c2c07ad
+git checkout 83b3ea5d94091c69a3ede6dbe494534007364fec
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
