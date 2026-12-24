@@ -55,6 +55,7 @@ py2mcp = "py2mcp.serve:main"
 
 [project.optional-dependencies]
 dev = [
+    "numpy",
     "pytest>=7.0",
     "pytest-cov>=4.0",
     "ruff>=0.1.0",

@@ -6,6 +6,12 @@ dict-like object using py2mcp.
 
 To run:
     python examples/store_example.py
+
+Then, from an MCP client:
+    list_projects()
+    get_project('proj1')
+    set_project('proj4', {'name': 'New Project', 'status': 'planning'})
+    delete_project('proj3')
 """
 
 from py2mcp import mk_mcp_from_store
@@ -40,15 +46,5 @@ mcp = mk_mcp_from_store(projects, name='project')
 
 
 if __name__ == '__main__':
-    print("Starting MCP server with project store...")
-    print("\nAvailable tools:")
-    print("  - list_projects: List all project IDs")
-    print("  - get_project: Get a project by ID")
-    print("  - set_project: Create or update a project")
-    print("  - delete_project: Delete a project")
-    print("\nExample usage:")
-    print("  list_projects()")
-    print("  get_project('proj1')")
-    print("  set_project('proj4', {'name': 'New Project', 'status': 'planning'})")
-    print("  delete_project('proj3')")
+    # Print nothing here: over stdio, stdout carries only the protocol's messages.
     mcp.run()
