@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=842aa08f"></script>
+    <script src="../_static/documentation_options.js?v=20522496"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.22" />
+  <meta name="docsearch:version" content="0.1.23" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -425,7 +425,9 @@ there and are the two fields a connector owner actually asks about.</p>
 repo), pruned to <code class="docutils literal notranslate"><span class="pre">retention_days</span></code>; <a class="reference internal" href="#py2mcp.usage.mapping_sink" title="py2mcp.usage.mapping_sink"><code class="xref py py-func docutils literal notranslate"><span class="pre">mapping_sink()</span></code></a> adapts any
 <code class="docutils literal notranslate"><span class="pre">MutableMapping</span></code> (a <code class="docutils literal notranslate"><span class="pre">dol</span></code> store, hence blob storage) in one line. A sink
 may be <code class="docutils literal notranslate"><span class="pre">async</span></code>; a sync sink runs on the event loop, so keep it local and
-cheap (a remote store belongs behind an async or batching sink);</p></li>
+cheap (a remote store belongs behind an async or batching sink). What a sink
+returns is awaited if it is awaitable, except a task or future: that one runs on
+its own, and its errors are the sink’s to handle;</p></li>
 <li><p>the <strong>caller</strong> is read from the verified OAuth token (<a class="reference internal" href="#py2mcp.usage.token_caller" title="py2mcp.usage.token_caller"><code class="xref py py-func docutils literal notranslate"><span class="pre">token_caller()</span></code></a>:
 <code class="docutils literal notranslate"><span class="pre">email</span></code>, else <code class="docutils literal notranslate"><span class="pre">sub</span></code>), <code class="docutils literal notranslate"><span class="pre">None</span></code> on an unauthenticated (stdio) path;</p></li>
 <li><p>the <strong>outcome</strong> is <a class="reference internal" href="#py2mcp.usage.default_outcome" title="py2mcp.usage.default_outcome"><code class="xref py py-func docutils literal notranslate"><span class="pre">default_outcome()</span></code></a>: <code class="docutils literal notranslate"><span class="pre">error</span></code> when the tool raised or
@@ -438,8 +440,8 @@ the record.</p></li>
 questions: <code class="docutils literal notranslate"><span class="pre">include_args=False</span></code> drops them, <code class="docutils literal notranslate"><span class="pre">redact=(&quot;api_key&quot;,)</span></code> masks named
 top-level fields, <code class="docutils literal notranslate"><span class="pre">max_args_chars</span></code> caps the rest — and because an exception
 message or an <code class="docutils literal notranslate"><span class="pre">is_error</span></code> result often echoes the input (a validation error
-quotes the offending value), **error text is recorded only when every argument
-is**: with <code class="docutils literal notranslate"><span class="pre">include_args=False</span></code> or a non-empty <code class="docutils literal notranslate"><span class="pre">redact</span></code>, a failure is
+quotes the offending value), <strong>error text is recorded only when every argument
+is</strong>: with <code class="docutils literal notranslate"><span class="pre">include_args=False</span></code> or a non-empty <code class="docutils literal notranslate"><span class="pre">redact</span></code>, a failure is
 recorded as its <code class="docutils literal notranslate"><span class="pre">error_type</span></code> alone. Results are recorded as a size and a
 count, never as content.</p>
 <p><code class="docutils literal notranslate"><span class="pre">session</span></code> is the transport’s <code class="docutils literal notranslate"><span class="pre">mcp-session-id</span></code> on HTTP (<code class="docutils literal notranslate"><span class="pre">None</span></code> under

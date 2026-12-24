@@ -15,7 +15,7 @@
 - [py2mcp.usage](_autosummary/py2mcp.usage.html.md): Per-call usage logging for a py2mcp / FastMCP server: who called which tool,
 - [py2mcp.util](_autosummary/py2mcp.util.html.md): Resolve object references and turn a mapping into CRUD functions.
 - [For AI agents](ai-agents.html.md): py2mcp ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-21 17:38 UTC from commit 41a26c3 on branch main, for py2mcp ...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-24 03:29 UTC from commit 31c5d46 on branch main, for py2mcp ...
 
 ## Optional
 

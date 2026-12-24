@@ -1,17 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-21 17:38 UTC** from commit 41a26c3 on branch main, for **py2mcp 0.1.22** (from pyproject.toml).
+This documentation was built on **2026-12-24 03:29 UTC** from commit 31c5d46 on branch main, for **py2mcp 0.1.23** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.22) is behind the latest release on PyPI (0.1.23): `pip install py2mcp` gives newer code than these docs describe.
+- The documented version (0.1.23) is behind the latest release on PyPI (0.1.24): `pip install py2mcp` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 41a26c32ccada019bb709678e1165a4f295015e1 |
+| Commit              | 31c5d469365f137a560e1ce5621ff5b72c2c07ad |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,15 +22,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/py2mcp                                                                 |
-| Run          | 50859716446                                                                   |
+| Run          | 51500537057                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 41a26c32ccada019bb709678e1165a4f295015e1 (in the history of the built commit) |
+| Event commit | 31c5d469365f137a560e1ce5621ff5b72c2c07ad (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -49,14 +49,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.23, newer than the documented version (0.1.22).
+Latest release: 0.1.24, newer than the documented version (0.1.23).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/py2mcp && cd py2mcp
-git checkout 41a26c32ccada019bb709678e1165a4f295015e1
-pip install "epythet==0.2.26"
+git checkout 31c5d469365f137a560e1ce5621ff5b72c2c07ad
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

@@ -36,7 +36,9 @@ Three defaults need no new dependency:
   repo), pruned to `retention_days`; [`mapping_sink()`](#py2mcp.usage.mapping_sink) adapts any
   `MutableMapping` (a `dol` store, hence blob storage) in one line. A sink
   may be `async`; a sync sink runs on the event loop, so keep it local and
-  cheap (a remote store belongs behind an async or batching sink);
+  cheap (a remote store belongs behind an async or batching sink). What a sink
+  returns is awaited if it is awaitable, except a task or future: that one runs on
+  its own, and its errors are the sink’s to handle;
 - the **caller** is read from the verified OAuth token ([`token_caller()`](#py2mcp.usage.token_caller):
   `email`, else `sub`), `None` on an unauthenticated (stdio) path;
 - the **outcome** is [`default_outcome()`](#py2mcp.usage.default_outcome): `error` when the tool raised or
@@ -49,8 +51,8 @@ Privacy is a first-class setting, because the arguments are the users’ own
 questions: `include_args=False` drops them, `redact=("api_key",)` masks named
 top-level fields, `max_args_chars` caps the rest — and because an exception
 message or an `is_error` result often echoes the input (a validation error
-quotes the offending value), \*\*error text is recorded only when every argument
-is\*\*: with `include_args=False` or a non-empty `redact`, a failure is
+quotes the offending value), **error text is recorded only when every argument
+is**: with `include_args=False` or a non-empty `redact`, a failure is
 recorded as its `error_type` alone. Results are recorded as a size and a
 count, never as content.
 

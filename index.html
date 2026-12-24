@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=842aa08f"></script>
+    <script src="_static/documentation_options.js?v=20522496"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.22" />
+  <meta name="docsearch:version" content="0.1.23" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -416,7 +416,7 @@
 </div>
 </section>
 <section id="serving-local-stdio-and-remote-http-oauth">
-<span id="serving-local-stdio-and-remote-http--oauth"></span><h2>Serving: local (stdio) and remote (HTTP + OAuth)<a class="headerlink" href="#serving-local-stdio-and-remote-http-oauth" title="Link to this heading">#</a></h2>
+<h2>Serving: local (stdio) and remote (HTTP + OAuth)<a class="headerlink" href="#serving-local-stdio-and-remote-http-oauth" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">mk_mcp_*</span></code> build a server <em>object</em>; py2mcp also gives you two ways to <strong>run</strong> one.</p>
 <p><strong>Local (stdio)</strong> — for a one-click bundle (e.g. a Claude Desktop <code class="docutils literal notranslate"><span class="pre">.mcpb</span></code>):</p>
 <!-- wads-docs: skip placeholder package mypkg (and it would block serving on stdio) -->
@@ -484,7 +484,7 @@
 <p>With no <code class="docutils literal notranslate"><span class="pre">sink=</span></code>, records go to one JSON-lines file per day under <code class="docutils literal notranslate"><span class="pre">$XDG_DATA_HOME/py2mcp/usage/&lt;name&gt;/</span></code> (never the app directory), pruned to 90 days. Any callable is a sink — <code class="docutils literal notranslate"><span class="pre">records.append</span></code> in a test, <code class="docutils literal notranslate"><span class="pre">mapping_sink(dol_store)</span></code> to lay records out one-per-key in a <code class="docutils literal notranslate"><span class="pre">dol</span></code> store (and so S3) — and a failing sink never fails the tool call. The arguments are your users’ own questions, so logging is off unless you attach the middleware, <code class="docutils literal notranslate"><span class="pre">include_args=False</span></code> drops them, <code class="docutils literal notranslate"><span class="pre">redact=</span></code> masks named fields, <code class="docutils literal notranslate"><span class="pre">max_args_chars</span></code> caps the rest, and error text (which echoes arguments) is kept only when every argument is. Read it back with <code class="docutils literal notranslate"><span class="pre">py2mcp</span> <span class="pre">usage</span> <span class="pre">&lt;dir&gt;</span> <span class="pre">[--since</span> <span class="pre">YYYY-MM-DD]</span> <span class="pre">[--json</span> <span class="pre">|</span> <span class="pre">--records]</span></code>, or <code class="docutils literal notranslate"><span class="pre">iter_records</span></code> → <code class="docutils literal notranslate"><span class="pre">summarize</span></code> in Python. Design and prior art: <code class="docutils literal notranslate"><span class="pre">misc/docs/decisions/0001-usage-logging-is-a-py2mcp-middleware.md</span></code>.</p>
 </section>
 <section id="instructions-the-server-s-model-facing-description">
-<span id="instructions-the-servers-model-facing-description"></span><h2>Instructions (the server’s model-facing description)<a class="headerlink" href="#instructions-the-server-s-model-facing-description" title="Link to this heading">#</a></h2>
+<h2>Instructions (the server’s model-facing description)<a class="headerlink" href="#instructions-the-server-s-model-facing-description" title="Link to this heading">#</a></h2>
 <p>Every builder also accepts <code class="docutils literal notranslate"><span class="pre">instructions=</span></code> — a natural-language string surfaced to the connecting client/model as the server’s <a class="reference external" href="https://gofastmcp.com/servers/server"><code class="docutils literal notranslate"><span class="pre">instructions</span></code></a>, attached at construction exactly like <code class="docutils literal notranslate"><span class="pre">auth=</span></code>/<code class="docutils literal notranslate"><span class="pre">middleware=</span></code>. It’s the place to say what the tools are for and the intended workflow, so a model can orient itself without calling a tool:</p>
 <!-- wads-docs: skip fragment; continues the middleware example -->
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">mcp</span> <span class="o">=</span> <span class="n">mk_mcp_server</span><span class="p">(</span>
@@ -550,7 +550,7 @@
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-21 17:38 UTC from <a href="https://github.com/i2mint/py2mcp/commit/41a26c32ccada019bb709678e1165a4f295015e1">41a26c3</a> (main) · py2mcp 0.1.22 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-24 03:29 UTC from <a href="https://github.com/i2mint/py2mcp/commit/31c5d469365f137a560e1ce5621ff5b72c2c07ad">31c5d46</a> (main) · py2mcp 0.1.23 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               
