@@ -32,7 +32,9 @@ Three defaults need no new dependency:
   repo), pruned to ``retention_days``; :func:`mapping_sink` adapts any
   ``MutableMapping`` (a ``dol`` store, hence blob storage) in one line. A sink
   may be ``async``; a sync sink runs on the event loop, so keep it local and
-  cheap (a remote store belongs behind an async or batching sink);
+  cheap (a remote store belongs behind an async or batching sink). What a sink
+  returns is awaited if it is awaitable, except a task or future: that one runs on
+  its own, and its errors are the sink's to handle;
 - the **caller** is read from the verified OAuth token (:func:`token_caller`:
   ``email``, else ``sub``), ``None`` on an unauthenticated (stdio) path;
 - the **outcome** is :func:`default_outcome`: ``error`` when the tool raised or
@@ -514,7 +516,6 @@ class UsageLogger(Middleware):
     ):
         self.context_id_arg = context_id_arg
         self.sink: Sink = sink if sink is not None else JsonlSink(server=name)
-        self._async_sink = inspect.iscoroutinefunction(self.sink)
         self.name = name
         self.version = version
         self.caller = caller
@@ -584,10 +585,11 @@ class UsageLogger(Middleware):
 
     async def _emit(self, record: dict) -> None:
         try:
-            if self._async_sink:
-                await self.sink(record)
-            else:
-                self.sink(record)
+            written = self.sink(record)
+            # Ask the result, not the sink: an object with an async __call__ is not a
+            # coroutine function. A task the sink started is already running: leave it.
+            if inspect.isawaitable(written) and not asyncio.isfuture(written):
+                await written
         except Exception:  # noqa: BLE001 — observe-only: never fail the call
             _logger.warning(
                 "py2mcp.usage: sink failed for record %s",

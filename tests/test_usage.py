@@ -226,6 +226,58 @@ def test_async_sink_is_awaited():
     assert [r["event"] for r in records] == ["initialize", "tool_call"]
 
 
+def test_a_sink_object_with_an_async_call_is_awaited():
+    class BatchingSink:
+        def __init__(self):
+            self.records = []
+
+        async def __call__(self, record):
+            await asyncio.sleep(0)
+            self.records.append(record)
+
+    sink = BatchingSink()
+    server = mk_mcp_server([search], middleware=[UsageLogger(sink, name="t")])
+    _run(server, [("search", {"q": "x"})])
+    assert [r["event"] for r in sink.records] == ["initialize", "tool_call"]
+
+
+def test_a_plain_function_that_returns_a_coroutine_is_awaited():
+    records = []
+
+    async def write(record):
+        records.append(record)
+
+    logger = UsageLogger(lambda record: write(record), name="t")
+    _run(mk_mcp_server([search], middleware=[logger]), [("search", {"q": "x"})])
+    assert [r["event"] for r in records] == ["initialize", "tool_call"]
+
+
+def test_a_failing_async_sink_object_never_fails_the_call(caplog):
+    class Broken:
+        async def __call__(self, record):
+            raise OSError("store is down")
+
+    server = mk_mcp_server([search], middleware=[UsageLogger(Broken(), name="t")])
+    with caplog.at_level(logging.WARNING):
+        _run(server, [("search", {"q": "x"})])
+    assert "sink failed" in caplog.text
+
+
+def test_a_task_the_sink_started_is_left_to_run_on_its_own():
+    async def emit():
+        started = []
+
+        def sink(record):
+            started.append(asyncio.ensure_future(asyncio.sleep(3600)))
+            return started[-1]
+
+        await asyncio.wait_for(UsageLogger(sink, name="t")._emit({"id": "1"}), 5)
+        assert not started[0].done()
+        started[0].cancel()
+
+    asyncio.run(emit())
+
+
 def test_result_count_only_for_lists():
     records = []
 
