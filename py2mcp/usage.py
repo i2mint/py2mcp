@@ -514,7 +514,6 @@ class UsageLogger(Middleware):
     ):
         self.context_id_arg = context_id_arg
         self.sink: Sink = sink if sink is not None else JsonlSink(server=name)
-        self._async_sink = inspect.iscoroutinefunction(self.sink)
         self.name = name
         self.version = version
         self.caller = caller
@@ -584,10 +583,11 @@ class UsageLogger(Middleware):
 
     async def _emit(self, record: dict) -> None:
         try:
-            if self._async_sink:
-                await self.sink(record)
-            else:
-                self.sink(record)
+            written = self.sink(record)
+            # Ask the result, not the sink: an object with an async __call__ is not a
+            # coroutine function. A task the sink started is already running: leave it.
+            if inspect.isawaitable(written) and not asyncio.isfuture(written):
+                await written
         except Exception:  # noqa: BLE001 — observe-only: never fail the call
             _logger.warning(
                 "py2mcp.usage: sink failed for record %s",
