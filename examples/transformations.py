@@ -8,6 +8,8 @@ To run:
     python examples/transformations.py
 """
 
+import sys
+
 from py2mcp import mk_mcp_server, mk_input_trans
 
 
@@ -84,13 +86,11 @@ try:
     )
     
     if __name__ == '__main__':
-        print("Starting MCP server with numpy transformations...")
-        print("Functions available:")
-        print("  - add_arrays: Add two arrays element-wise")
-        print("  - normalize_vector: Normalize a vector")
-        print("  - format_text: Format text (no transformation needed)")
+        # Print nothing here: over stdio, stdout carries only the protocol's messages.
         mcp.run()
         
 except ImportError:
-    print("NumPy not installed. Install it with: pip install numpy")
-    print("This example requires numpy for array operations.")
+    print(
+        "This example needs numpy for array operations: pip install numpy",
+        file=sys.stderr,
+    )
