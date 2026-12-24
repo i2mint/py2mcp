@@ -6,6 +6,12 @@ The format is inspired by [Keep a Changelog](https://keepachangelog.com/);
 each section corresponds to a git version tag (which is also the release
 published to PyPI). Entries are commit subjects and PR titles, verbatim.
 
+## [0.1.25] - 2026-12-24
+
+### Fixed
+
+- fix: examples keep stdout for the protocol ([#35](https://github.com/i2mint/py2mcp/pull/35))
+
 ## [0.1.24] - 2026-12-24
 
 ### Fixed
