@@ -32,7 +32,9 @@ Three defaults need no new dependency:
   repo), pruned to ``retention_days``; :func:`mapping_sink` adapts any
   ``MutableMapping`` (a ``dol`` store, hence blob storage) in one line. A sink
   may be ``async``; a sync sink runs on the event loop, so keep it local and
-  cheap (a remote store belongs behind an async or batching sink);
+  cheap (a remote store belongs behind an async or batching sink). What a sink
+  returns is awaited if it is awaitable, except a task or future: that one runs on
+  its own, and its errors are the sink's to handle;
 - the **caller** is read from the verified OAuth token (:func:`token_caller`:
   ``email``, else ``sub``), ``None`` on an unauthenticated (stdio) path;
 - the **outcome** is :func:`default_outcome`: ``error`` when the tool raised or
